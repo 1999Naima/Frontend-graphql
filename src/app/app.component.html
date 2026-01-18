@@ -1,0 +1,215 @@
+<div class="ecommerce-container">
+  <!-- Header navigation -->
+  <header class="ecommerce-header">
+    <nav class="navbar">
+      <div class="nav-brand">
+        <div class="logo">🛒</div>
+        <h1 class="brand-name">TechStore</h1>
+      </div>
+      
+      <div class="nav-actions">
+        <div class="server-status" [class.connected]="helloMessage && !errorMessage">
+          <span class="status-dot"></span>
+          <span class="status-text">
+            {{ errorMessage ? 'Hors ligne' : (helloMessage ? 'API Connectée' : 'Connexion...') }}
+          </span>
+        </div>
+        
+        <div class="cart-icon">
+          <span>🛒</span>
+          <span class="cart-count">{{ products.length }}</span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero section -->
+  <section class="hero-section" *ngIf="!errorMessage">
+    <div class="hero-content">
+      <h2 class="hero-title">Nouveaux Produits Tech</h2>
+      <p class="hero-subtitle">Powered by GraphQL API • Mise à jour en temps réel</p>
+    </div>
+  </section>
+
+  <!-- Error banner -->
+  <div class="error-banner" *ngIf="errorMessage">
+    <div class="error-content">
+      <span>⚠️</span>
+      <p>Impossible de charger les produits. Vérifiez la connexion API.</p>
+    </div>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div class="loading-section" *ngIf="loading">
+    <div class="skeleton-header"></div>
+    <div class="products-grid">
+      <div class="skeleton-card" *ngFor="let item of [1,2,3,4]"></div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <main class="main-content" *ngIf="!loading">
+    
+    <!-- Add product panel -->
+    <div class="admin-panel">
+      <div class="panel-header">
+        <h3><span>➕</span> Ajouter un nouveau produit</h3>
+        <p class="panel-subtitle">Interface d'administration GraphQL</p>
+      </div>
+      
+      <div class="product-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="productName">Nom du produit</label>
+            <input 
+              id="productName"
+              [(ngModel)]="newProduct.name" 
+              placeholder="Ex: MacBook Pro M3"
+              class="form-control"
+            >
+          </div>
+          
+          <div class="form-group">
+            <label for="productPrice">Prix (DH)</label>
+            <div class="price-input-wrapper">
+             
+              <input 
+                id="productPrice"
+                type="number" 
+                [(ngModel)]="newProduct.price" 
+                placeholder="0.00"
+                class="form-control price-input"
+                min="0"
+                step="0.01"
+              >
+            </div>
+             
+          </div>
+          
+          <div class="form-group">
+            <label>Image du produit</label>
+            
+            <!-- Sélecteur de mode -->
+            <div class="image-mode-selector">
+              <button type="button" 
+                      (click)="setImageMode('url')" 
+                      [class.active]="imageMode === 'url'">
+                🌐 URL Image
+              </button>
+              <button type="button" 
+                      (click)="setImageMode('upload')" 
+                      [class.active]="imageMode === 'upload'">
+                📁 Upload Fichier
+              </button>
+            </div>
+
+            <!-- Mode URL -->
+            <div *ngIf="imageMode === 'url'" class="image-input-group">
+              <input 
+                [(ngModel)]="newProduct.imageUrl" 
+                placeholder="https://exemple.com/image.jpg"
+                class="form-control"
+              >
+              <small class="input-hint">Collez l'URL d'une image</small>
+            </div>
+
+            <!-- Mode Upload -->
+            <div *ngIf="imageMode === 'upload'" class="image-input-group">
+              <input 
+                type="file" 
+                (change)="onFileSelected($event)"
+                accept="image/*"
+                class="form-control"
+              >
+              <small class="input-hint">PNG, JPG, JPEG jusqu'à 2MB</small>
+              
+              <!-- Aperçu -->
+              <div *ngIf="imagePreview" class="image-preview">
+                <img [src]="imagePreview" alt="Aperçu">
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <button 
+              (click)="addProduct()" 
+              class="details-button"
+              [disabled]="!newProduct.name || newProduct.price <= 0"
+            >
+              <span class="button-icon">+</span>
+              Ajouter au catalogue
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products grid -->
+    <section class="products-section">
+      <div class="section-header">
+        <h2>Notre Catalogue ({{ products.length }})</h2>
+        <div class="results-count">Mise à jour temps réel via GraphQL</div>
+      </div>
+      
+      <!-- Products grid -->
+      <div class="products-grid" *ngIf="products.length > 0">
+        <div *ngFor="let product of products" class="product-card">
+          
+          <!-- Product image -->
+          <div class="product-image">
+            <img 
+              [src]="product.imageUrl || 'assets/default-product.jpg'" 
+              [alt]="product.name"
+              (error)="product.imageUrl = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600'"
+              class="product-img"
+            >
+            <div class="product-badge" *ngIf="product.price > 1000">Premium</div>
+            <div class="product-badge" *ngIf="product.price <= 1000">Best Seller</div>
+          </div>
+          
+          <!-- Product info -->
+          <div class="product-info">
+            <div class="product-header">
+              <h3 class="product-title">{{ product.name }}</h3>
+              <span class="product-id">#{{ product.id.slice(0, 8) }}</span>
+            </div>
+            
+            <p class="product-description">
+              Produit high-tech de qualité supérieure.
+            </p>
+            
+            <div class="product-price-section">
+              <span class="current-price">{{ product.price }} MAD</span>
+              <span class="tax-info">TVA incluse • Livraison gratuite</span>
+            </div>
+            
+            <div class="product-meta">
+              <div class="meta-item">
+                <span class="meta-label">Stock</span>
+                <span class="meta-value in-stock">En stock</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Mise à jour</span>
+                <span class="meta-value live">Live</span>
+              </div>
+            </div>
+            
+            <div class="product-actions">
+              <button class="buy-button">
+                <span>🛒</span>
+                Ajouter au panier
+              </button>
+              <button class="details-button" (click)="removeProduct(product.id)">
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+     
+    </section>
+  </main>
+
+ 
+</div>
